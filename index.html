@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nepal.web | Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- Smooth Scroll Logic --- */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --yt-red: #ff0000;
+            --ds-blue: #5865f2;
+            --champion-gold: #ff9d00;
+            --nepal-crimson: #DC143C;
+            --nepal-blue: #003893;
+            --neon-cyan: #00f2ff;
+            --neon-pink: #ff00cc;
+            --bg-color: #050505;
+            --card-bg: rgba(15, 15, 15, 0.9);
+            --glow-spread: 0 0 25px;
+            --nav-height: 80px;
+        }
+
+        /* --- INTRO LOADING SCREEN --- */
+        #loader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: transform 1s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        .loader-content { text-align: center; }
+        .loader-logo {
+            font-size: 3rem; font-weight: 800; letter-spacing: 5px;
+            color: white; text-shadow: 0 0 20px var(--neon-cyan);
+            animation: pulseGlow 2s infinite; margin-bottom: 20px;
+        }
+        .loader-bar-container {
+            width: 200px; height: 2px; background: rgba(255,255,255,0.1);
+            margin: 0 auto; position: relative; overflow: hidden;
+        }
+        .loader-bar-progress {
+            position: absolute; width: 100%; height: 100%;
+            background: var(--neon-cyan); left: -100%;
+            animation: loadProgress 1.5s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.95); }
+        }
+        @keyframes loadProgress {
+            0% { left: -100%; }
+            50% { left: 0; }
+            100% { left: 100%; }
+        }
+
+        /* --- Scroll Reveal Classes --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        body.loading { overflow: hidden; }
+
+        @keyframes glowRotate {
+            0% { background: var(--nepal-crimson); }
+            25% { background: var(--neon-cyan); }
+            50% { background: var(--neon-pink); }
+            75% { background: var(--ds-blue); }
+            100% { background: var(--nepal-crimson); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--nepal-crimson), var(--neon-pink));
+            border-radius: 10px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column;
+            align-items: center; min-height: 100vh;
+            overflow-x: hidden; cursor: none; 
+        }
+
+        body::before, body::after {
+            content: ""; position: fixed;
+            width: 80vw; height: 80vw; z-index: -1; 
+            opacity: 0.15; filter: blur(140px);
+            border-radius: 50%; animation: glowRotate 15s infinite linear;
+        }
+        body::before { top: -20%; left: -20%; }
+        body::after { bottom: -20%; right: -20%; animation-delay: -7s; }
+
+        /* Custom Cursor */
+        #cursor-glow {
+            position: fixed; width: 20px; height: 20px;
+            background: white; border-radius: 50%;
+            pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background 0.2s;
+            box-shadow: 0 0 20px white;
+        }
+        .cursor-hover {
+            width: 60px !important; height: 60px !important;
+            background: var(--neon-cyan) !important;
+            box-shadow: 0 0 30px var(--neon-cyan) !important;
+            opacity: 0.5;
+        }
+
+        nav {
+            width: 100%; height: var(--nav-height);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%; background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(25px); position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05); box-sizing: border-box;
+            transform: translateY(-100%); transition: transform 0.5s ease 1.8s;
+        }
+        body:not(.loading) nav { transform: translateY(0); }
+
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a {
+            color: #888; text-decoration: none; font-size: 0.85rem;
+            font-weight: 600; text-transform: uppercase; transition: 0.3s;
+        }
+        .nav-links a:hover { color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
+
+        .logo { 
+            font-weight: 800; font-size: 1.2rem; letter-spacing: 1px;
+            background: linear-gradient(to right, #fff, var(--neon-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        section {
+            scroll-margin-top: var(--nav-height);
+            width: 100%; display: flex; flex-direction: column;
+            align-items: center; padding-bottom: 100px;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            width: 90%; max-width: 1000px; margin-top: 60px;
+            display: flex; align-items: center; gap: 35px;
+            opacity: 0; transform: scale(0.9);
+            transition: all 1s ease 2s;
+        }
+        body:not(.loading) .hero { opacity: 1; transform: scale(1); }
+
+        .profile-pic-container {
+            width: 150px; height: 150px; flex-shrink: 0;
+            border-radius: 30px; border: 3px solid var(--neon-cyan);
+            box-shadow: var(--glow-spread) rgba(0, 242, 255, 0.4);
+            overflow: hidden;
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .profile-pic { width: 100%; height: 100%; object-fit: cover; }
+        .hero-info h1 { 
+            font-size: 3.5rem; margin: 0;
+            background: linear-gradient(to right, #fff, var(--neon-cyan), var(--nepal-blue));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            display: flex; align-items: center;
+        }
+        .software-tag {
+            display: inline-flex; background: rgba(0, 242, 255, 0.1);
+            padding: 8px 18px; border-radius: 12px;
+            border: 1px solid var(--neon-cyan); color: var(--neon-cyan);
+            font-weight: 800; margin-top: 10px; font-size: 0.85rem;
+        }
+
+        /* --- FIXED: Colorful About Heading --- */
+        .national-status {
+            width: 90%; max-width: 1000px;
+            background: rgba(15, 15, 15, 0.5); border: 2px solid var(--nepal-crimson);
+            box-shadow: var(--glow-spread) rgba(220, 20, 61, 0.2);
+            border-radius: 30px; padding: 35px; text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        .national-status h2 {
+            font-size: 2.2rem; margin: 0; 
+            background: linear-gradient(to bottom, #fff, var(--champion-gold));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            display: flex; justify-content: center; align-items: center;
+            text-shadow: 0 0 20px rgba(255, 157, 0, 0.2); /* Subtle gold glow */
+        }
+        .title-flag { width: 30px; height: auto; vertical-align: middle; margin: 0 10px; }
+
+        .info-box {
+            width: 90%; max-width: 1000px; box-sizing: border-box;
+            background: var(--card-bg); border: 1px solid rgba(255, 157, 0, 0.4);
+            padding: 40px; border-radius: 35px; line-height: 1.8;
+            backdrop-filter: blur(15px); font-size: 1.15rem;
+        }
+        .info-box strong { color: var(--champion-gold); }
+
+        /* --- Social Cards --- */
+        .grid { width: 90%; max-width: 1000px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        .social-card {
+            background: var(--card-bg); border-radius: 28px; padding: 35px;
+            border: 1px solid rgba(255,255,255,0.05); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none; display: block; color: white;
+        }
+        .social-card:hover { transform: translateY(-15px) scale(1.02); }
+        .card-stats { 
+            font-size: 3.5rem; font-weight: 800; display: block; margin: 10px 0;
+            background: linear-gradient(to right, #fff, var(--stat-color, #fff));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .yt-card { --stat-color: var(--yt-red); }
+        .ds-card { --stat-color: var(--ds-blue); }
+
+        /* --- Goal Section --- */
+        .goal-container { 
+            width: 90%; max-width: 1000px; 
+            background: rgba(20, 20, 20, 0.6); padding: 40px; 
+            border-radius: 35px; border: 1px solid rgba(255, 0, 204, 0.2); 
+            backdrop-filter: blur(10px); box-sizing: border-box;
+        }
+        .percentage-text {
+            font-size: 3rem; font-weight: 800; line-height: 1;
+            background: linear-gradient(to bottom, #fff, var(--neon-pink));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .bar-bg { 
+            background: rgba(0, 0, 0, 0.6); height: 35px; border-radius: 50px; 
+            overflow: hidden; position: relative; border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .bar-fill { 
+            background: linear-gradient(90deg, #ff00cc, #7000ff, #00f2ff); 
+            background-size: 200% 100%; width: 0%; 
+            height: 100%; position: relative; border-radius: 50px;
+            transition: width 2s cubic-bezier(0.65, 0, 0.35, 1) 0.5s;
+        }
+        .reveal.active .bar-fill { width: 52.5%; }
+
+        video { 
+            width: 90%; max-width: 450px; border-radius: 35px; 
+            border: 2px solid var(--neon-pink); box-shadow: var(--glow-spread) rgba(255, 0, 204, 0.3); 
+        }
+        
+        footer { margin: 100px 0 60px; color: #444; font-size: 0.9rem; text-align: center; }
+    </style>
+</head>
+<body class="loading">
+
+    <!-- Intro Loading Screen -->
+    <div id="loader">
+        <div class="loader-content">
+            <div class="loader-logo">NEPAL.WEB</div>
+            <div class="loader-bar-container">
+                <div class="loader-bar-progress"></div>
+            </div>
+            <div class="loader-status" style="margin-top: 15px; font-size: 0.7rem; color: var(--neon-cyan); letter-spacing: 2px;">LOADING MASTERPIECE...</div>
+        </div>
+    </div>
+
+    <div id="cursor-glow"></div>
+
+    <nav>
+        <div class="logo">NEPAL.WEB</div>
+        <div class="nav-links">
+            <a href="#profile">Profile</a>
+            <a href="#about">About</a>
+            <a href="#socials">Socials</a>
+            <a href="#work">Work</a>
+            <a href="#goal">Goal</a>
+        </div>
+        <a href="https://youtube.com/@no1-nepal" target="_blank" class="logo clickable" style="text-decoration:none; font-size: 0.9rem;">CONTACT →</a>
+    </nav>
+
+    <!-- Profile Section -->
+    <section id="profile">
+        <div class="hero">
+            <div class="profile-pic-container">
+                <img src="px.png" class="profile-pic" alt="Profile">
+            </div>
+            <div class="hero-info">
+                <h1>parkoursnepal <img src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Flag_of_Nepal.svg" class="title-flag"></h1>
+                <div class="software-tag">CAPCUT PC EDITOR</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="reveal">
+        <div class="national-status">
+            <h2>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Flag_of_Nepal.svg" class="title-flag">
+                Nepal's Top Editor
+                <img src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Flag_of_Nepal.svg" class="title-flag">
+            </h2>
+            <p>Ranked #1 in Nepal's Bloxd Community</p>
+        </div>
+        <br>
+        <div class="info-box">
+            Hello, It's me <strong>parkoursnepal</strong>. I'm officially recognized as one of the <strong>Top Editors</strong> of Nepal. I specialize exclusively in <strong>CapCut PC</strong>, pushing the limits of professional desktop editing. Join our <strong>Discord</strong> for elite tips and sub on YT for the road to <strong>2k!</strong>
+        </div>
+    </section>
+
+    <!-- Socials Section -->
+    <section id="socials" class="reveal">
+        <h2 style="width: 90%; max-width: 1000px; color: var(--neon-cyan); margin-bottom: 20px;">Connect With Me</h2>
+        <div class="grid">
+            <a href="https://youtube.com/@no1-nepal" target="_blank" class="social-card yt-card clickable">
+                <span style="color: #666; font-size: 0.8rem; text-transform: uppercase; font-weight: 800;">YouTube</span>
+                <span class="card-stats">1.05K+</span>
+                <span style="font-weight: bold; border-bottom: 2px solid var(--yt-red); font-size: 0.9rem;">SUBSCRIBE CHANNEL</span>
+            </a>
+
+            <a href="https://discord.gg/efwprN8cG" target="_blank" class="social-card ds-card clickable">
+                <span style="color: #666; font-size: 0.8rem; text-transform: uppercase; font-weight: 800;">Discord</span>
+                <span class="card-stats">10+</span>
+                <span style="font-weight: bold; border-bottom: 2px solid var(--ds-blue); font-size: 0.9rem;">JOIN THE SQUAD</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Work Section -->
+    <section id="work" class="reveal">
+        <h2 style="width: 90%; max-width: 1000px; color: var(--neon-pink); margin-bottom: 20px;">Latest Masterpiece</h2>
+        <video controls>
+            <source src="Overlays/Glaze.mp4" type="video/mp4">
+        </video>
+    </section>
+
+    <!-- Goal Section -->
+    <section id="goal" class="reveal">
+        <div class="goal-container">
+            <div class="goal-header">
+                <div>
+                    <h3 style="margin: 0; font-size: 0.9rem; color: #888; text-transform: uppercase; letter-spacing: 2px;">Community Goal</h3>
+                    <p style="margin: 0; font-size: 1.4rem; font-weight: 800; color: #fff;">Road to 2,000 Subscribers</p>
+                </div>
+                <div class="percentage-text">52.5%</div>
+            </div>
+            <div class="bar-bg">
+                <div class="bar-fill"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        &copy; 2026 NEPAL.WEB | BUILT BY @NO1-NEPAL | NEPAL'S ELITE
+    </footer>
+
+    <script>
+        // Intro Loader Script
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.transform = 'translateY(-100%)';
+                document.body.classList.remove('loading');
+                reveal();
+            }, 1800);
+        });
+
+        // Scroll Reveal Script
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+
+        // Custom Cursor movement
+        const glow = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', (e) => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+        });
+
+        // Hover expansion
+        const clickables = document.querySelectorAll('a, .social-card, button, video');
+        clickables.forEach(item => {
+            item.addEventListener('mouseenter', () => glow.classList.add('cursor-hover'));
+            item.addEventListener('mouseleave', () => glow.classList.remove('cursor-hover'));
+        });
+    </script>
+
+</body>
+</html>
